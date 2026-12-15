@@ -23,7 +23,7 @@ npm-debug.log*
 .claude/settings.local.json
 
 # OS / editor
-.DS_Store
+**/.DS_Store
 
 # the owner's local files: never committed (AGENTS.md)
 untracked/
