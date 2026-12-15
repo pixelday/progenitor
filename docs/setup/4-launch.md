@@ -38,10 +38,10 @@ dig +short DS "$D" @1.1.1.1                                      # is DNSSEC on?
 
 ## 2. What only the owner can supply
 
-The starter ships the whole launch floor in section 7 of
-`docs/archive/technical-brief.md`: the legal pages, icons, a share card, structured data,
-`sitemap.xml` and `llms.txt`. What it cannot ship is this site's own content. The build
-enforces the first three rows:
+The starter ships the whole launch floor, listed in `README.md` under "What every site built
+from this ships": the legal pages, icons, a share card, structured data, `sitemap.xml` and
+`llms.txt`. What it cannot ship is this site's own content. The build enforces the first
+three rows:
 
 | Needed | Where it goes |
 |---|---|
@@ -247,7 +247,10 @@ checks over the sitemap.
 
 ## 10. If a site needs it
 
-The starter sets up none of these.
+The starter sets up none of these. For anything else a site takes on, such as a form, a
+second language or accounts, start from
+[Website Considerations](https://github.com/pixelday/website-considerations). It is a general
+checklist for any website, and its matching section says what the addition brings with it.
 
 - **A second domain that only redirects here**, such as another TLD of the same name (LIVE).
   It is its own zone with one rule:
@@ -269,7 +272,7 @@ The starter sets up none of these.
   beacon is on, so that line changes in the same pull request. Whether Cloudflare injects the
   beacon on a Worker custom domain is OPEN. The fallback is the manual snippet from the Web
   Analytics setup screen, with the same CSP entries.
-- **Path aliases**, such as `/about-us` to `/about/` (DOCS). One per line in
-  `public/_redirects`: `/about-us /about/ 301`. Always write the status code, which otherwise
+- **Path aliases**, such as `/about-us` to `/about` (DOCS). One per line in
+  `public/_redirects`: `/about-us /about 301`. Always write the status code, which otherwise
   defaults to 302. The file matches paths only, never hostnames. Limits: 2,000 static and 100
   dynamic rules, 1,000 characters each.
