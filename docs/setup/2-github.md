@@ -43,7 +43,7 @@ Then, in this folder:
 git init -b main
 git config user.name  "<name to show on commits>"
 git config user.email "<id>+<login>@users.noreply.github.com"
-git add README.md AGENTS.md CLAUDE.md .gitignore .npmrc .nvmrc .claude/settings.json .codex .gemini \
+git add README.md .gitignore .npmrc .nvmrc \
         package.json package-lock.json astro.config.ts panda.config.ts tsconfig.json wrangler.jsonc \
         .htmlvalidate.mjs LICENSE \
         docs public scripts src
@@ -102,11 +102,9 @@ answer 404 without Admin (LIVE). Confirm those two on the settings page.
 
 Branch protection and rulesets work only on public repos on the Free plan (DOCS). So nothing
 on GitHub's side stops a push to `main`, and once step 3 is done **a push to `main` is a
-production deploy**. "Every change goes through a pull request" is a convention. What backs it:
-
-- `AGENTS.md` forbids agent sessions from pushing, and `.claude/settings.json` denies the
-  plain `git push` shapes. Stronger guards are an open item in `docs/working.md`.
-- The build runs the checks, so a broken change fails before it deploys (step 1).
+production deploy**. "Every change goes through a pull request" is a convention. The build backs
+it: it runs the checks, so a broken change fails before it deploys (step 1). If you use a
+coding agent, block `git push` in its own settings, because nothing in this repository does.
 
 **If the repository is public**, the limit above does not apply. Add a ruleset for `main`
 that requires a pull request before merging and blocks force pushes, and GitHub enforces

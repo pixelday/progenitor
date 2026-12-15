@@ -105,8 +105,8 @@ The same commitment runs through the rest of the document.
   uses.
 - **Editors.** A change made in a browser at the git host, in a local editor or by an agent
   session meets the same checks (sections 7 and 10).
-- **Assistants.** In this repository one rules file serves every agent tool, so no tool works
-  to a weaker set.
+- **Assistants.** The repository ships no files for a particular agent tool. Its rules are in
+  the README, so every tool and every person works to the same set.
 - **Visitors.** A built page works by sight, by keyboard, with a screen reader, with scripts
   off and for a crawler. Accessibility is this commitment made to whoever reads the site.
 

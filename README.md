@@ -49,7 +49,7 @@ For launch only:
 
 Optional:
 
-- **Claude Code**, **Codex** or **Gemini**. `AGENTS.md` holds the rules they follow.
+- **A coding agent**, any one you like. The steps call it a session.
 
 ## The path
 
@@ -68,8 +68,8 @@ Fill in `docs/index.md` first. Then:
 bash scripts/verify-live.sh <worker-name>.<subdomain>.workers.dev "$(git rev-parse main)" preview
 ```
 
-"You" means the owner. A session can't click a dashboard, and `AGENTS.md` forbids it from
-pushing, so the owner does every push, merge and dashboard step.
+"You" means the owner, who does every push, merge and dashboard step. A session does none of
+them.
 
 ## What has been proven
 
@@ -97,7 +97,7 @@ Each claim in `docs/setup/` carries one of these tags.
 - **Step 4 has never been run with this starter.** Its settings are LIVE or DOCS.
 - **No second site has been built from it yet.** Until one has, "copy it and change only the
   data and the settings" is a design goal, not a result.
-- **`astro.config.ts`, `wrangler.jsonc` and `.gemini/settings.json` were rewritten on
+- **`astro.config.ts` and `wrangler.jsonc` were rewritten on
   2026-11-25** from this README and `docs/`, after the originals were lost in a copy. With
   them the build reproduced the figures recorded before the loss: the same pages, the same
   checks passing and 83.4 KB of JavaScript.
@@ -121,7 +121,6 @@ There is no `deploy` script on purpose. Deploys come only from Cloudflare buildi
 
 ```
 README.md               this file
-AGENTS.md  CLAUDE.md    rules for agent tools
 docs/index.md           what this site is, and its current status: fill it in
 docs/setup/             the four steps
 docs/architecture.md    why it is built this way: the principles and the tests for a decision
@@ -187,6 +186,8 @@ fails if a page is built that the sitemap page does not list.
    has one, a source.
 5. **Never weaken a check to make a build pass.** If a check is wrong, fix it in a change that
    does nothing else and say why.
+6. **Ask the owner before adding a dependency** or moving one to a new major version, and say
+   why it is needed.
 
 `docs/architecture.md` gives the reasons behind each rule.
 

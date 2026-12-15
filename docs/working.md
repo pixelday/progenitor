@@ -61,15 +61,10 @@ The owner does these. A session can verify each one.
   share image and its alt text. That is what the check is for. If the starter itself should
   ever be live and indexable on a domain, that needs a deliberate exception. Today it is
   deployed unlaunched, on a `workers.dev` hostname that sends `noindex`.
-- **The restored config.** `astro.config.ts`, `wrangler.jsonc` and `.gemini/settings.json` were
+- **The restored config.** `astro.config.ts` and `wrangler.jsonc` were
   rewritten from the docs on 2026-11-25. If the originals turn up, compare them.
-- **Agent files in the site's repository.** `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.codex/` and
-  `.gemini/` ship beside the site. Decide whether a site built from the starter keeps them.
-- **Stronger agent guards.** A sandbox and a no-push rule for Codex were proposed, and neither
-  is installed. One other guard is installed and tested: see `docs/stack-wiring.md`,
-  "Working with an agent", which also says how to test a guard.
-- **Three departures from `docs/architecture.md` that it does not list.** Section 4 of that
-  file names three places where this iteration differs from the design. These are three
+- **Two departures from `docs/architecture.md` that it does not list.** Section 4 of that
+  file names three places where this iteration differs from the design. These are two
   more. For each, either change the starter or add it to that list.
   - *One launch switch.* Section 8 asks for separate exposure switches, so that a deploy can
     stay out of search results and still show its share card and structured data for
@@ -80,11 +75,6 @@ The owner does these. A session can verify each one.
     anyone through review, and the site's owner. `src/site.ts` holds all three kinds, and so
     would the `site.yml` proposed below. A boundary is cheapest to add before a second site
     exists.
-  - *Unequal agent guards.* Section 1 says no agent tool works to a weaker set of rules.
-    `AGENTS.md` is shared, but only Claude Code has a mechanical guard: two `git push` deny
-    rules in `.claude/settings.json`. `.codex/config.toml` gives the shell network access
-    and has no rule, and `.gemini/settings.json` only points at `AGENTS.md`. "Stronger agent
-    guards", above, is where this gets settled.
 - **The manifest's `display` value.** It is `browser`. `standalone` would let a browser offer
   the site as an installable app.
 - **The React island.** The home page ships 83.4 KB of gzipped JavaScript for a search box and
@@ -156,7 +146,7 @@ The owner does these. A session can verify each one.
   `src/site.ts` shrinks to a loader that parses it, validates it with Zod from `astro/zod` and
   exports the same typed `site`, so none of its importers change. What it costs:
   - `yaml` becomes a direct dependency. Version 2.9.1 is already installed under Astro and
-    Vite, so no new code arrives, but `AGENTS.md` requires the owner's approval.
+    Vite, so no new code arrives, but `README.md` requires the owner's approval.
   - `astro.config.ts` imports `src/site.ts`, so the loader has to run there too, before Vite.
   - `scripts/verify-dist.mjs` and `scripts/tamper-test.mjs` read settings out of `src/site.ts`
     with regular expressions. Both would read the YAML instead, in a change of their own.
@@ -174,7 +164,7 @@ The owner does these. A session can verify each one.
   - *An accessibility scan in the build.* The checklist requires one in CI. Here axe runs in
     `npm run audit`, outside the build, by hand before a pull request: a step a person must
     remember. Two ways in, neither tried: Chrome in Cloudflare's build image, or axe under
-    jsdom for the rules that need no layout. The second is a new dependency, so `AGENTS.md`
+    jsdom for the rules that need no layout. The second is a new dependency, so `README.md`
     requires the owner's approval.
   - *Recurring maintenance.* The checklist has a recurring table and asks for monitoring. The
     live docs stop at launch and have no recurring list. A lean: a short part 11 at the end of
