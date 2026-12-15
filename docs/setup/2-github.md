@@ -105,8 +105,7 @@ on GitHub's side stops a push to `main`, and once step 3 is done **a push to `ma
 production deploy**. "Every change goes through a pull request" is a convention. What backs it:
 
 - `AGENTS.md` forbids agent sessions from pushing, and `.claude/settings.json` denies the
-  plain `git push` shapes. `docs/archive/workspace.md` proposes stronger guards; they are
-  not installed.
+  plain `git push` shapes. Stronger guards are an open item in `docs/working.md`.
 - The build runs the checks, so a broken change fails before it deploys (step 1).
 
 **If the repository is public**, the limit above does not apply. Add a ruleset for `main`

@@ -248,7 +248,8 @@ checks over the sitemap.
 ## 10. If a site needs it
 
 The starter sets up none of these. For anything else a site takes on, such as a form, a
-second language or accounts, start from `docs/web-considerations.md`. It is a general
+second language or accounts, start from
+[Website Considerations](https://github.com/pixelday/website-considerations). It is a general
 checklist for any website, and its matching section says what the addition brings with it.
 
 - **A second domain that only redirects here**, such as another TLD of the same name (LIVE).

@@ -7,7 +7,7 @@ and the tests to apply when a new decision comes up. It is for anyone working in
 repository, human or agent.
 
 It describes principles, not an implementation. The README and the setup steps cover
-mechanics, and a separate brief covers the data layer.
+mechanics.
 
 The principles are written to hold for any static site generator and any static host. This
 iteration of progenitor uses particular tools, which are named in the Terms table and at the
@@ -450,9 +450,8 @@ review path. Shipping all three partitions as separate files from day one is Dir
 argument is that a boundary is expensive to add to a site that has shipped, and an empty file
 costs nothing.
 
-**Rules for the data.** The data-layer brief covers the patterns in detail. The rules behind
-them follow. They are the standard for progenitor, not a description of the first production
-instance, which breaks several of them in known places. The data-layer brief lists those.
+**Rules for the data.** They are the standard for progenitor, not a description of the first
+production instance, which breaks several of them in known places.
 
 - **One home per fact.** A phone number, a company name or a list of regions is stored once,
   and every surface that shows it derives from that value. Renaming the company is a one-value

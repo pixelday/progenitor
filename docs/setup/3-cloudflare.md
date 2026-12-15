@@ -168,9 +168,9 @@ Every line must say `PASS`. In `preview` mode it checks:
 The two cache lines were added later on 2026-11-26, and the script still printed only `PASS`
 against the production hostname (DEPLOYED).
 
-The script is copied from `docs/archive/technical-brief.md`, where it was run against public
-hosts. On 2026-11-26, after a merge to `main` had built and deployed, it printed only `PASS`
-against the starter's production hostname (DEPLOYED):
+The script was first run against public hosts. On 2026-11-26, after a merge to `main` had
+built and deployed, it printed only `PASS` against the starter's production hostname
+(DEPLOYED):
 
 | Was open | What the deploy showed |
 |---|---|

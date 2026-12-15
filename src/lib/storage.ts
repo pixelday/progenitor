@@ -1,7 +1,7 @@
 /**
  * Fail-safe localStorage for one small piece of interaction state.
  *
- * Rules (docs/archive/technical-brief.md, section 8):
+ * Rules:
  * - Storage is optional. Reading the localStorage property can itself throw, and writes
  *   can throw when storage is full, so every touch is wrapped. The page works on defaults.
  * - One namespaced, versioned key. Unknown or malformed data resets to defaults.

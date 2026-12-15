@@ -10,8 +10,7 @@ Base UI, Cloudflare Workers static assets (free plan), one private GitHub repo (
 
 Start here. Everything a new session needs is in this file, `docs/index.md` and
 `docs/setup/`. `docs/architecture.md` explains the design and `docs/stack-wiring.md` the
-config. `docs/archive/` is background and research: where it disagrees with the files above,
-they win.
+config.
 
 ## The design in a paragraph
 
@@ -127,9 +126,6 @@ docs/index.md           what this site is, and its current status: fill it in
 docs/setup/             the four steps
 docs/architecture.md    why it is built this way: the principles and the tests for a decision
 docs/stack-wiring.md    how Astro, React, Panda and Base UI are wired together
-docs/web-considerations.md
-                        a general checklist for any website: reference, not rules for this starter
-docs/archive/           background and research: not instructions
 docs/working.md         open items for developing the starter itself
 src/site.ts             the site's identity and its two switches: launched, AI crawlers
 src/lib/pages.ts        the page registry: every fixed page's path, title and description

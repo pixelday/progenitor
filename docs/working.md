@@ -40,18 +40,16 @@ No second site has been built from the starter.
 
 The owner does these. A session can verify each one.
 
-1. **Read `docs/archive/`.** The repository is public, so everything in the archive is
-   published. Decide whether each file stays: `docs/archive/index.md` lists them.
-2. **Confirm two repository settings** (`docs/setup/2-github.md`, part 3). The Actions and
+1. **Confirm two repository settings** (`docs/setup/2-github.md`, part 3). The Actions and
    Dependabot settings can't be read without Admin: confirm both on the settings page. The
    settings the API does show were read back on 2026-11-26 and match the step, except that
    this repository is public.
-3. **Settle two small questions in step 3** (`docs/setup/3-cloudflare.md`). The step itself
+2. **Settle two small questions in step 3** (`docs/setup/3-cloudflare.md`). The step itself
    has been run end to end, a branch preview included.
    - whether Cloudflare's build status shows on pull requests with Actions disabled. It
      showed on 2026-11-26, with the Actions setting unconfirmed
    - whether the empty `previews` block in `wrangler.jsonc` is needed, or merely allowed
-4. **Set a commit identity in every clone.** This clone commits as a GitHub noreply address
+3. **Set a commit identity in every clone.** This clone commits as a GitHub noreply address
    (`docs/setup/2-github.md`, part 2). A clone on another machine needs the same before its
    first commit: a global git identity is usually a personal or work address, and this
    repository is public.
@@ -67,8 +65,8 @@ The owner does these. A session can verify each one.
   rewritten from the docs on 2026-11-25. If the originals turn up, compare them.
 - **Agent files in the site's repository.** `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.codex/` and
   `.gemini/` ship beside the site. Decide whether a site built from the starter keeps them.
-- **Stronger agent guards.** `docs/archive/workspace.md` proposes them, and none of its
-  proposals is installed. One other guard is installed and tested: see `docs/stack-wiring.md`,
+- **Stronger agent guards.** A sandbox and a no-push rule for Codex were proposed, and neither
+  is installed. One other guard is installed and tested: see `docs/stack-wiring.md`,
   "Working with an agent", which also says how to test a guard.
 - **Three departures from `docs/architecture.md` that it does not list.** Section 4 of that
   file names three places where this iteration differs from the design. These are three
@@ -90,7 +88,7 @@ The owner does these. A session can verify each one.
 - **The manifest's `display` value.** It is `browser`. `standalone` would let a browser offer
   the site as an installable app.
 - **The React island.** The home page ships 83.4 KB of gzipped JavaScript for a search box and
-  three toggles, and about 67 KB of that is React. The assessment in `docs/archive/`
+  three toggles, and about 67 KB of that is React. An assessment on 2026-11-25
   recommends plain HTML and a small script for a control this simple. Measured with the
   token layer in place, gzipped at level 9 as `verify-dist` counts:
 
@@ -105,11 +103,9 @@ The owner does these. A session can verify each one.
   The token layer changed none of these by more than 0.1 KB: CSS went from 6.75 to 6.84 KB,
   the island from 16.12 to 16.13 KB.
 - **The React Compiler.** The starter runs `react()` without it, and nothing records why. The
-  assessment in `docs/archive/` says to keep it on. It is `react({ compiler: true })` in
+  2026-11-25 assessment says to keep it on. It is `react({ compiler: true })` in
   `astro.config.ts` plus `oxc-transform-react` as a dev dependency. Expect no saving in size:
   measure the JS budget before and after.
-- **The archive's future.** If `docs/archive/` goes, lines outside this file still point into
-  it. Find them with `git grep -n 'docs/archive' -- . ':!docs/archive' ':!docs/working.md'`.
 - **Whether the accessibility page is mandatory.** Today it is: the build fails without
   `/accessibility`, a launched build refuses its starter text, and `scripts/verify-live.sh`
   expects it to answer 200. Decide whether every site must publish one. This is for later:
@@ -167,7 +163,8 @@ The owner does these. A session can verify each one.
   - The type and its comments in `src/site.ts` become a Zod schema and comments in the YAML.
 
   Whether the colors in `panda.config.ts` belong in the same file is part of the decision.
-- **Where the starter departs from `docs/web-considerations.md`.** That file is a general
+- **Where the starter departs from
+  [Website Considerations](https://github.com/pixelday/website-considerations).** That is a general
   checklist for any website: a reference, not a specification. A comparison on 2026-12-09
   found the rows below, which the starter does not meet or answers differently. Each has a
   lean, not a decision. When one is settled, delete it here and record the result where it
@@ -180,8 +177,7 @@ The owner does these. A session can verify each one.
     jsdom for the rules that need no layout. The second is a new dependency, so `AGENTS.md`
     requires the owner's approval.
   - *Recurring maintenance.* The checklist has a recurring table and asks for monitoring. The
-    live docs stop at launch: the only recurring list is in `docs/archive/technical-brief.md`,
-    launch checklist, group 11. A lean: a short part 11 at the end of
+    live docs stop at launch and have no recurring list. A lean: a short part 11 at the end of
     `docs/setup/4-launch.md`. Monthly: the latest deploy is green, dependency alerts, the
     account inbox. Yearly: the domain's renewal and payment method, logins and recovery, Node
     and Astro on supported versions, the checks under "Check by hand", the legal pages.
@@ -221,7 +217,7 @@ The owner does these. A session can verify each one.
 - **A second site.** Build one from the starter by changing only data and settings. Until
   then, that claim is a design goal.
 - **The AI-crawler list.** `src/pages/robots.txt.ts` names five agents as of 2026-11-25. The
-  names were not checked against each vendor's documentation. `docs/web-considerations.md`
+  names were not checked against each vendor's documentation. Website Considerations
   sorts AI crawlers into three classes: search, training and user-initiated fetches. By its
   lists (an open question, unchecked too), `'block'` stops two search crawlers, OAI-SearchBot
   and PerplexityBot, along with three training crawlers, and leaves four training crawlers
