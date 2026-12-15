@@ -167,6 +167,51 @@ The owner does these. A session can verify each one.
   - The type and its comments in `src/site.ts` become a Zod schema and comments in the YAML.
 
   Whether the colors in `panda.config.ts` belong in the same file is part of the decision.
+- **Where the starter departs from `docs/web-considerations.md`.** That file is a general
+  checklist for any website: a reference, not a specification. A comparison on 2026-12-09
+  found the rows below, which the starter does not meet or answers differently. Each has a
+  lean, not a decision. When one is settled, delete it here and record the result where it
+  belongs: a check, a step in `docs/setup/` or the checklist.
+
+  Build:
+  - *An accessibility scan in the build.* The checklist requires one in CI. Here axe runs in
+    `npm run audit`, outside the build, by hand before a pull request: a step a person must
+    remember. Two ways in, neither tried: Chrome in Cloudflare's build image, or axe under
+    jsdom for the rules that need no layout. The second is a new dependency, so `AGENTS.md`
+    requires the owner's approval.
+  - *Recurring maintenance.* The checklist has a recurring table and asks for monitoring. The
+    live docs stop at launch: the only recurring list is in `docs/archive/technical-brief.md`,
+    launch checklist, group 11. A lean: a short part 11 at the end of
+    `docs/setup/4-launch.md`. Monthly: the latest deploy is green, dependency alerts, the
+    account inbox. Yearly: the domain's renewal and payment method, logins and recovery, Node
+    and Astro on supported versions, the checks under "Check by hand", the legal pages.
+  - *A browser support policy.* The checklist asks for a written one. The starter has none,
+    and only desktop Chrome 158 has been used ("Check by hand", below). One line would do,
+    such as Baseline "Widely available". The by-hand checks then test it.
+
+  Keep as exceptions, and record each in `docs/setup/4-launch.md`, part 10:
+  - *`security.txt`.* Not shipped. It needs a published contact and an expiry date that
+    someone renews every year.
+  - *A CAA record.* Not set. On a host that chooses its own certificate authorities, a
+    hand-written record can block a renewal. How Cloudflare handles CAA today was not
+    checked: settle that first.
+  - *An uptime monitor.* None. It would be another account or service. The recurring part
+    above covers what fails without notice on a static site: a build or a renewal.
+  - *Previews behind a login.* The checklist wants staging behind auth. Previews here are
+    public and `noindex` (`docs/setup/3-cloudflare.md`, part 7). Keep that as the default and
+    add a line to the Profile in `docs/index.md`, so each site decides: a regulated site may
+    need Access.
+  - *`llms.txt`.* The checklist calls it conditional and no help to visibility. The starter
+    ships it on every launched site that allows AI crawlers. Keep it: it is generated and
+    checked, and needs no upkeep.
+
+  Change the checklist, not the starter:
+  - *The trailing-slash redirect.* The checklist asks for one 301 or 308. The host answers
+    `/terms/` with a 307, and the starter has no code that could change it. The canonical
+    link and the link check cover the gap. The row could say "permanent where the host
+    allows".
+
+  The AI-crawler difference is in "Build next", below.
 
 ## Build next
 
@@ -176,7 +221,16 @@ The owner does these. A session can verify each one.
 - **A second site.** Build one from the starter by changing only data and settings. Until
   then, that claim is a design goal.
 - **The AI-crawler list.** `src/pages/robots.txt.ts` names five agents as of 2026-11-25. The
-  names were not checked against each vendor's documentation.
+  names were not checked against each vendor's documentation. `docs/web-considerations.md`
+  sorts AI crawlers into three classes: search, training and user-initiated fetches. By its
+  lists (an open question, unchecked too), `'block'` stops two search crawlers, OAI-SearchBot
+  and PerplexityBot, along with three training crawlers, and leaves four training crawlers
+  unnamed: CCBot, Applebot-Extended, Meta-ExternalAgent and Bytespider. A lean, not decided
+  (2026-12-09): give `aiCrawlers` a middle value that allows search and user-initiated
+  fetches and blocks training. Its consumers would change together: `src/site.ts`,
+  `robots.txt.ts`, `llms.txt.ts`, the `GPTBot` tests in `scripts/verify-dist.mjs` and
+  `scripts/verify-live.sh`, the case in `scripts/tamper-test.mjs`, and the README and setup
+  steps that say `'allow'` or `'block'`.
 - **The sample data's punctuation.** `src/data/records.yml` has a straight apostrophe in prose
   ("this year's"). The legal pages use curly quotes.
 

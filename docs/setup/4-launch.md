@@ -38,10 +38,10 @@ dig +short DS "$D" @1.1.1.1                                      # is DNSSEC on?
 
 ## 2. What only the owner can supply
 
-The starter ships the whole launch floor in section 7 of
-`docs/archive/technical-brief.md`: the legal pages, icons, a share card, structured data,
-`sitemap.xml` and `llms.txt`. What it cannot ship is this site's own content. The build
-enforces the first three rows:
+The starter ships the whole launch floor, listed in `README.md` under "What every site built
+from this ships": the legal pages, icons, a share card, structured data, `sitemap.xml` and
+`llms.txt`. What it cannot ship is this site's own content. The build enforces the first
+three rows:
 
 | Needed | Where it goes |
 |---|---|
@@ -247,7 +247,9 @@ checks over the sitemap.
 
 ## 10. If a site needs it
 
-The starter sets up none of these.
+The starter sets up none of these. For anything else a site takes on, such as a form, a
+second language or accounts, start from `docs/web-considerations.md`. It is a general
+checklist for any website, and its matching section says what the addition brings with it.
 
 - **A second domain that only redirects here**, such as another TLD of the same name (LIVE).
   It is its own zone with one rule:
