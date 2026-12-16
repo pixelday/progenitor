@@ -56,7 +56,7 @@ In `wrangler.jsonc`, set `name` and `compatibility_date` (step 1). The file as s
 | `assets.not_found_handling` | `404-page` | The default is `none`, an empty 404. This serves `404.html` with a 404 status (LOCAL, in `wrangler dev`). |
 | `workers_dev` | `true` | Gives the spike a hostname. Step 4 turns it off. Set it in the file: a dashboard-only toggle is undone by the next deploy. |
 | `preview_urls` | `true` | Gives previews an address, at hostnames ending `-<worker-name>.<subdomain>.workers.dev`. The cost is a public address for every uploaded version too. Wrangler 4.168's schema gives `false` as the default. |
-| `previews` | `{}` | Pull-request previews are built with `wrangler preview`, which reads this block. Empty means no overrides. |
+| `previews` | `{}` | Pull-request previews are built with `wrangler preview`, which reads this block. It is required, and empty means no overrides. |
 
 `npx wrangler deploy --dry-run` accepts this file (LOCAL). It uploads nothing.
 
@@ -77,8 +77,10 @@ The next branch's preview then answered at
 `https://<branch>-<worker-name>.<subdomain>.workers.dev`, with the branch's commit in its
 marker (DEPLOYED).
 
-**OPEN:** whether an empty `previews` block is required for branch builds, or merely allowed.
-A branch build ran with the block present (DEPLOYED).
+**Keep the `previews` block, even though it is empty.** Cloudflare's docs say it
+[is required but can be empty](https://developers.cloudflare.com/workers/previews/configuration/#wrangler-configuration-file)
+(DOCS, 2026-12-16). A branch build ran with the empty block present (DEPLOYED). None has been
+tried without it.
 
 ## 3. Create the Worker
 

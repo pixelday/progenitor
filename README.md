@@ -80,7 +80,7 @@ Each claim in `docs/setup/` carries one of these tags.
 | **LOCAL** | Run against this starter on 2026-11-25: macOS, Node 24.22.3, the versions in `package.json`. |
 | **LIVE** | Observed on live Cloudflare sites in earlier work, on a different build stack (Jekyll on Cloudflare Pages). |
 | **DEPLOYED** | Observed on the starter's own Worker at its `workers.dev` hostname, from 2026-11-26. |
-| **DOCS** | Read in vendor documentation in November 2026. Not run. |
+| **DOCS** | Read in vendor documentation in November 2026, or on the date beside the tag. Not run. |
 | **OPEN** | Not established. The step says how to settle it. |
 
 - **Step 1 is LOCAL throughout.** Install from the lockfile, the full build, the header-faithful
