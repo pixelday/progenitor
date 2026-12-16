@@ -52,6 +52,10 @@ The owner does these. A session can verify each one.
    (`docs/setup/2-github.md`, part 2). A clone on another machine needs the same before its
    first commit: a global git identity is usually a personal or work address, and this
    repository is public.
+4. **Settle the launch questions when the first site goes live** (`docs/setup/4-launch.md`,
+   parts 3 and 5): whether the build token can create the custom domain, whether previews keep
+   their addresses, and whether the zone's cache setting and edge injections act on a Worker's
+   domain. Then record the results there.
 
 ## Decide
 
