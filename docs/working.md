@@ -201,9 +201,6 @@ The owner does these. A session can verify each one.
 
 ## Build next
 
-- **Fingerprint all six assets.** `scripts/verify-dist.mjs` refuses a launched site that still
-  ships the starter's `favicon.svg`, `favicon.ico` or share image. `apple-touch-icon.png`,
-  `icon-192.png` and `icon-512.png` are not on that list.
 - **A second site.** Build one from the starter by changing only data and settings. Until
   then, that claim is a design goal.
 - **The AI-crawler list.** `src/pages/robots.txt.ts` names five agents as of 2026-11-25. The

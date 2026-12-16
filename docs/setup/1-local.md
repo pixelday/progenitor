@@ -84,9 +84,9 @@ Expect two controls, one coverage line and a `PASS` line for each case, ending w
 
 - A check added to `verify-dist` without a case fails the run, and so does a check that stops
   catching its case. A change to `verify-dist` therefore comes with its case.
-- If the starter's `favicon.svg`, `favicon.ico` or share image changes while its fingerprint
-  in `STARTER_ASSETS` does not, the run fails and says so. A site that has replaced its name
-  and icons skips those three cases instead, since it no longer has the starter's files.
+- If one of the starter's five icons or its share image changes while its fingerprint in
+  `STARTER_ASSETS` does not, the run fails and says so. A site that has replaced its name
+  and icons skips those six cases instead, since it no longer has the starter's files.
 
 `html-validate` runs before it, with the rules in `.htmlvalidate.mjs`. One rule is off, and
 the file says why.

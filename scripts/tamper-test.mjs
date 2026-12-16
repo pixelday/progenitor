@@ -209,6 +209,9 @@ const cases = [
   // 9. A launched site carries none of the starter's placeholders.
   { name: "a launched site ships the starter's favicon.svg", base: 'launched', fails: ['placeholders'], starterOnly: true, tamper: (d) => fromRepo(d, 'favicon.svg') },
   { name: "a launched site ships the starter's favicon.ico", base: 'launched', fails: ['placeholders'], starterOnly: true, tamper: (d) => fromRepo(d, 'favicon.ico') },
+  { name: "a launched site ships the starter's apple-touch-icon.png", base: 'launched', fails: ['placeholders'], starterOnly: true, tamper: (d) => fromRepo(d, 'apple-touch-icon.png') },
+  { name: "a launched site ships the starter's icon-192.png", base: 'launched', fails: ['placeholders'], starterOnly: true, tamper: (d) => fromRepo(d, 'icon-192.png') },
+  { name: "a launched site ships the starter's icon-512.png", base: 'launched', fails: ['placeholders'], starterOnly: true, tamper: (d) => fromRepo(d, 'icon-512.png') },
   { name: "a launched site ships the starter's share image", base: 'launched', fails: ['placeholders'], starterOnly: true, tamper: (d) => fromRepo(d, 'social.png') },
   {
     name: 'a launched site is still on example.com',
@@ -337,8 +340,9 @@ function launched(dir) {
   }
   // One byte more makes each file the site's own and keeps its format readable.
   appendFileSync(join(dir, 'public/favicon.svg'), '<!-- tamper -->\n');
-  appendFileSync(join(dir, 'public/favicon.ico'), Buffer.from([0]));
-  appendFileSync(join(dir, 'public/social.png'), Buffer.from([0]));
+  for (const file of ['favicon.ico', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'social.png']) {
+    appendFileSync(join(dir, 'public', file), Buffer.from([0]));
+  }
 }
 
 // ---------------------------------------------------------------------------------------
