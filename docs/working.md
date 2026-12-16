@@ -164,11 +164,12 @@ The owner does these. A session can verify each one.
   belongs: a check, a step in `docs/setup/` or the checklist.
 
   Build:
-  - *An accessibility scan in the build.* The checklist requires one in CI. Here axe runs in
-    `npm run audit`, outside the build, by hand before merging to `main`: a step a person must
-    remember. Two ways in, neither tried: Chrome in Cloudflare's build image, or axe under
-    jsdom for the rules that need no layout. The second is a new dependency, so `README.md`
-    requires the owner's approval.
+  - *An accessibility scan in the build.* The checklist recommends a scan of each template, in
+    CI or as a recorded local run (A11Y-003). Here axe runs in `npm run audit`, outside the
+    build, by hand before merging to `main`: a step a person must remember, and the script
+    keeps no record of the run. Two ways into the build, neither tried: Chrome in Cloudflare's
+    build image, or axe under jsdom for the rules that need no layout. The second is a new
+    dependency, so `README.md` requires the owner's approval.
   - *Recurring maintenance.* The checklist has a recurring table and asks for monitoring. The
     live docs stop at launch and have no recurring list. A lean: a short part 11 at the end of
     `docs/setup/4-launch.md`. Monthly: the latest deploy is green, dependency alerts, the
