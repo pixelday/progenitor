@@ -110,7 +110,7 @@ Each claim in `docs/setup/` carries one of these tags.
 | `npm run dev` | Dev server with hot reload. It sends no security headers and no CSP. |
 | `npm run build` | Type check, unit tests, build, `html-validate` over `dist/`, then `scripts/verify-dist.mjs`. This is what Cloudflare runs, so a failing check blocks the deploy. |
 | `npm run preview` | Serves `dist/` the way Cloudflare will, with the headers and the real 404. Build first. |
-| `npm run audit` | Browser checks against the preview: axe on every page, then the island's behavior. Needs Chrome, so it is not part of the build. Run it before a pull request. |
+| `npm run audit` | Browser checks against the preview: axe on every page, then the island's behavior. Needs Chrome, so it is not part of the build. Run it before merging to `main`. |
 | `npm test` | Unit tests only. |
 | `npm run tamper` | Tests the checker: breaks a build on purpose, one way per case, and confirms `verify-dist` fails each time. Run it after any change to `scripts/verify-dist.mjs`. |
 

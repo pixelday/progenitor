@@ -386,8 +386,9 @@ it meanwhile.
 
 - A standing rule says a check is never weakened to make a build pass. A check that is wrong
   is fixed in a change that does nothing else.
-- Changes reach the main branch through a pull request. The git host enforces that where its
-  plan allows, and it is a convention where it does not.
+- On a site, changes reach the main branch through a pull request. The git host can enforce
+  that where its plan allows, and it is a convention where it does not. The starter's own
+  repository does not require one (`docs/setup/2-github.md`, part 4).
 - A test breaks a build on purpose, one way per check, and confirms the checks still catch
   each break.
 
