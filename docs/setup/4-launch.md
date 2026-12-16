@@ -95,14 +95,27 @@ certificate itself (DOCS).
 
 - The dashboard's "up to 48 hours" for the certificate is boilerplate: on Pages it took
   minutes. If it is still pending after 24 hours, look for CAA records on the zone (LIVE).
+- **Don't add a CAA record.** Only a site that uploads its own certificate
+  [needs one](https://developers.cloudflare.com/ssl/edge-certificates/caa-records/), and
+  one that leaves out the authority Cloudflare uses can block the certificate. Cloudflare adds
+  its own CAA records beside yours, but only for the universal certificate. A Worker's custom
+  domain gets
+  [an Advanced Certificate](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/#certificates),
+  which that does not cover (DOCS, 2026-12-16).
 - **The universal certificate covers the apex and one level of subdomains only.** `www.<apex>`
   and `staging.<apex>` are covered. `www.staging.<apex>` fails in the TLS handshake, before
   any redirect can run, and no rule can fix that. Don't create records two levels deep (LIVE).
-- **OPEN:** whether the build's token may create the custom domain during a deploy. If the
-  deploy fails on permissions, the owner adds it once in the dashboard (the Worker, Settings,
-  Domains & Routes, Add, Custom domain) and keeps the `routes` entry in the file as the record.
-- **OPEN:** that pull-request previews keep their `workers.dev` URLs once `workers_dev` is
-  false. Open one after this change to confirm.
+- **The build's token should be able to create the custom domain during the deploy.** That
+  [takes](https://developers.cloudflare.com/workers/authorization/workers/#routes-and-custom-domains)
+  edit access to the Worker and to Workers Routes on the zone, and the token has both (step 3,
+  part 1). No deploy has tried it (DOCS, 2026-12-16). If the deploy fails on permissions, the
+  owner adds the domain once in the dashboard (the Worker, Settings, Domains & Routes, Add,
+  Custom domain) and keeps the `routes` entry in the file as the record.
+- **Pull-request previews should keep their `workers.dev` URLs** once `workers_dev` is false.
+  Production and preview URLs are
+  [set separately](https://developers.cloudflare.com/workers/previews/custom-domains/#enable-workersdev-preview-urls),
+  and `wrangler.jsonc` sets `preview_urls` to `true` (DOCS, 2026-12-16). Keep that line. Open a
+  preview after this change to confirm.
 
 ## 4. `www` redirects to the apex
 
@@ -160,9 +173,13 @@ Leave alone: no Cache Rules and no Edge Cache TTL; HSTS in the dashboard stays o
 `public/_headers` sends it; Zaraz not configured; Development Mode off.
 
 **OPEN:** whether the Browser Cache TTL rewrite and the edge injections act on a Worker custom
-domain. They were measured on Pages. `verify-live.sh` checks the result on the domain either
-way: HTML must still say `max-age=0, must-revalidate`, a file under `/_astro/` must say
-`immutable`, and nothing may be injected.
+domain. They were measured on Pages. Cloudflare's docs suggest that some don't: on a request
+to a Worker route, the Page Rules for Browser Cache TTL, Email Obfuscation and Rocket Loader
+[are ignored](https://developers.cloudflare.com/workers/configuration/workers-with-page-rules/)
+(DOCS, 2026-12-16). That page covers neither the zone-wide settings above, nor custom domains,
+nor Web Analytics, so set the table's values anyway. `verify-live.sh` checks the result on the
+domain either way: HTML must still say `max-age=0, must-revalidate`, a file under `/_astro/`
+must say `immutable`, and nothing may be injected.
 
 ## 6. A domain that sends no mail
 
@@ -271,7 +288,11 @@ checklist for any website, and its matching section says what the addition bring
   there are no analytics. `verify-live.sh` fails its "no edge injection" line while the
   beacon is on, so that line changes in the same pull request. Whether Cloudflare injects the
   beacon on a Worker custom domain is OPEN. The fallback is the manual snippet from the Web
-  Analytics setup screen, with the same CSP entries.
+  Analytics setup screen, with the same CSP entries. Cloudflare's docs
+  [ask for the `connect-src` entry](https://developers.cloudflare.com/web-analytics/faq/#what-do-i-need-to-add-to-my-content-security-policy-csp)
+  only with the manual snippet. An injected beacon reports to the site's own address, which
+  the starter's `connect-src 'self'` already allows (DOCS, 2026-12-16). If injection works, try
+  it without that entry first.
 - **Path aliases**, such as `/about-us` to `/about` (DOCS). One per line in
   `public/_redirects`: `/about-us /about 301`. Always write the status code, which otherwise
   defaults to 302. The file matches paths only, never hostnames. Limits: 2,000 static and 100

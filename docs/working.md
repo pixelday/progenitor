@@ -44,11 +44,10 @@ The owner does these. A session can verify each one.
    Dependabot settings can't be read without Admin: confirm both on the settings page. The
    settings the API does show were read back on 2026-11-26 and match the step, except that
    this repository is public.
-2. **Settle two small questions in step 3** (`docs/setup/3-cloudflare.md`). The step itself
-   has been run end to end, a branch preview included.
-   - whether Cloudflare's build status shows on pull requests with Actions disabled. It
-     showed on 2026-11-26, with the Actions setting unconfirmed
-   - whether the empty `previews` block in `wrangler.jsonc` is needed, or merely allowed
+2. **Settle one small question in step 3** (`docs/setup/3-cloudflare.md`): whether
+   Cloudflare's build status shows on pull requests with Actions disabled. It showed on
+   2026-11-26, with the Actions setting unconfirmed. The step itself has been run end to end,
+   a branch preview included.
 3. **Set a commit identity in every clone.** This clone commits as a GitHub noreply address
    (`docs/setup/2-github.md`, part 2). A clone on another machine needs the same before its
    first commit: a global git identity is usually a personal or work address, and this
@@ -179,8 +178,8 @@ The owner does these. A session can verify each one.
   - *`security.txt`.* Not shipped. It needs a published contact and an expiry date that
     someone renews every year.
   - *A CAA record.* Not set. On a host that chooses its own certificate authorities, a
-    hand-written record can block a renewal. How Cloudflare handles CAA today was not
-    checked: settle that first.
+    hand-written record can block a renewal. Cloudflare's docs bear that out for a Worker's
+    custom domain (`docs/setup/4-launch.md`, part 3).
   - *An uptime monitor.* None. It would be another account or service. The recurring part
     above covers what fails without notice on a static site: a build or a renewal.
   - *Previews behind a login.* The checklist wants staging behind auth. Previews here are
