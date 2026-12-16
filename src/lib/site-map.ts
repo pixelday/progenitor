@@ -18,8 +18,12 @@ export async function siteMap(): Promise<PageGroup[]> {
       updated: isoDate(data.updated),
     }));
 
+  // Every fixed page without a group of its own, so a new registry entry needs no edit here.
+  const grouped: PageEntry[] = [...legalPages, pages.sitemap];
+  const main = Object.values(pages).filter((page) => !grouped.includes(page));
+
   return [
-    { heading: 'Main pages', pages: [pages.home] },
+    { heading: 'Main pages', pages: main },
     { heading: 'Records', pages: records },
     { heading: 'Legal', pages: legalPages },
     { heading: 'More', pages: [pages.sitemap] },
