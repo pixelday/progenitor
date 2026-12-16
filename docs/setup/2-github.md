@@ -111,13 +111,17 @@ that requires a pull request before merging and blocks force pushes, and GitHub 
 the convention.
 
 The starter's own repository has one, set on 2026-11-26. It targets the default branch,
-requires a pull request with no approvals, blocks force pushes and restricts deletions. Its
-bypass list is empty: that was seen on the settings page, because the API does not show the
-list to an account with Write access. Read the rules back with:
+blocks force pushes and restricts deletions. It also required a pull request, with no
+approvals, until the owner turned that rule off in December 2026. So a push straight to the
+starter's `main` is possible, and it deploys. That is a choice for the starter alone: on a
+site, keep the rule. The ruleset's bypass list is empty: that was seen on the settings page,
+because the API does not show the list to an account with Write access. Read the rules back
+with:
 
 ```bash
 gh api repos/OWNER/REPO/rules/branches/main --jq '[.[].type] | sort | join(", ")'
 # expect: deletion, non_fast_forward, pull_request
+# the starter's own, on 2026-12-16: deletion, non_fast_forward
 ```
 
 `non_fast_forward` is the API's name for "Block force pushes". On a public repository this

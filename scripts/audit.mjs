@@ -1,6 +1,6 @@
 // Browser audit of a served build: accessibility on every page in every color mode, then the
 // island's behavior, the Theme select and the other user preferences. It needs a browser, so
-// it is not part of `npm run build`. Run it before opening a pull request:
+// it is not part of `npm run build`. Run it before merging to main:
 //
 //   npm run build && npm run preview        (one terminal)
 //   npm run audit                           (another; or: npm run audit -- https://<preview-host>)

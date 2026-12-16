@@ -44,6 +44,9 @@ const PNG_SIZES = {
 const STARTER_ASSETS = {
   'favicon.svg': 'd581fc010024c7150fef6410676a31f4958fe746329c6c450b28390da99dc80c',
   'favicon.ico': '73169e7fead41469b2c8327e6e60be82d49195f319056bad0efe6c8afa25f97b',
+  'apple-touch-icon.png': '9b3ebe5c83fc7b604ecbc473508e1e537edb40ccc1aef8c5ac1cf2fa6fa3335f',
+  'icon-192.png': 'bfbc88e1dcf9b28d9795b71b0fceae6538e1fff752972630a19e8d765194a0b2',
+  'icon-512.png': '62a5c595ae8ff229572ee23f4ec7847c9cf1ee54fe45f7dfb16dba19bb80e74c',
   [SHARE_IMAGE]: '9291d8a6c8677d9a3f08c50ea6826dfac532bf476ecfda5d14d1fe2f02f73b97',
 };
 // The starter's share image alt text. A launched site must have written its own.

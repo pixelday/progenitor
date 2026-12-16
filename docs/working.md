@@ -29,11 +29,11 @@ In prod mode, the `workers.dev` host given as a fourth argument must no longer s
 site. That line printed `FAIL` against a host still serving it, and has never run against a
 domain.
 
-The starter is on `main` of its public GitHub repository, behind a ruleset that requires a
-pull request and blocks force pushes (`docs/setup/2-github.md`, part 4). It is deployed as a
-Worker on a `workers.dev` hostname, unlaunched and `noindex`, and a merge to `main` builds
-and deploys it. The live check passes on production and on a branch preview
-(`docs/setup/3-cloudflare.md`).
+The starter is on `main` of its public GitHub repository, behind a ruleset that blocks force
+pushes and deletion. Since December 2026 it no longer requires a pull request
+(`docs/setup/2-github.md`, part 4). It is deployed as a Worker on a `workers.dev` hostname,
+unlaunched and `noindex`, and a merge to `main` builds and deploys it. The live check passes
+on production and on a branch preview (`docs/setup/3-cloudflare.md`).
 No second site has been built from the starter.
 
 ## Get it online
@@ -162,7 +162,7 @@ The owner does these. A session can verify each one.
 
   Build:
   - *An accessibility scan in the build.* The checklist requires one in CI. Here axe runs in
-    `npm run audit`, outside the build, by hand before a pull request: a step a person must
+    `npm run audit`, outside the build, by hand before merging to `main`: a step a person must
     remember. Two ways in, neither tried: Chrome in Cloudflare's build image, or axe under
     jsdom for the rules that need no layout. The second is a new dependency, so `README.md`
     requires the owner's approval.
@@ -201,9 +201,6 @@ The owner does these. A session can verify each one.
 
 ## Build next
 
-- **Fingerprint all six assets.** `scripts/verify-dist.mjs` refuses a launched site that still
-  ships the starter's `favicon.svg`, `favicon.ico` or share image. `apple-touch-icon.png`,
-  `icon-192.png` and `icon-512.png` are not on that list.
 - **A second site.** Build one from the starter by changing only data and settings. Until
   then, that claim is a design goal.
 - **The AI-crawler list.** `src/pages/robots.txt.ts` names five agents as of 2026-11-25. The
