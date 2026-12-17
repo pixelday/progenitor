@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import { css } from 'styled-system/css';
 import Base from '../layouts/Base.astro';
 import RecordBrowser from '../components/RecordBrowser';
-import { toSummary } from '../lib/records';
+import { recordHref, toSummary } from '../lib/records';
 import { site } from '../site';
 
 // Build time only: read the YAML-backed collection, sort it, and slim it for the island.
@@ -28,8 +28,23 @@ const jsonLd = {
 <Base jsonLd={jsonLd}>
   <h1 class={css({ fontSize: '3xl', fontWeight: 'bold' })}>Records</h1>
   {
-    /* client:load: the whole list is prerendered as HTML, then hydrated for filtering.
-       Without JavaScript every record is still listed and every link still works. */
+    /* The demo switch, in src/site.ts. On: client:load prerenders the whole list as HTML,
+       then hydrates it for filtering; without JavaScript every record is still listed and
+       every link still works. Off: the same records as plain links, with no island. */
   }
-  <RecordBrowser client:load records={records} categories={categories} />
+  {
+    site.demo ? (
+      <RecordBrowser client:load records={records} categories={categories} />
+    ) : (
+      <ul class={css({ display: 'grid', gap: '2' })}>
+        {records.map((record) => (
+          <li>
+            <a href={recordHref(record.id)} class={css({ textDecoration: 'underline', _hover: { textDecoration: 'none' } })}>
+              {record.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
 </Base>

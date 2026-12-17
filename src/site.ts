@@ -47,6 +47,17 @@ type Site = {
    * (docs/setup/4-launch.md, part 5).
    */
   aiCrawlers: 'allow' | 'block';
+  /**
+   * THE DEMO SWITCH. The starter's record browser: a React island on the home page that
+   * filters the records. One value, four consumers:
+   *   true   src/pages/index.astro renders the island, and index.html may load JavaScript.
+   *   false  the home page lists the records as plain links, and no page loads JavaScript
+   *          beyond the theme script.
+   * scripts/verify-dist.mjs fails a build where the consumers disagree, and scripts/audit.mjs
+   * runs its island checks only when this is true. It stays on in the starter so the
+   * island path stays tested. A site turns it off here.
+   */
+  demo: boolean;
 };
 
 export const site: Site = {
@@ -63,4 +74,5 @@ export const site: Site = {
   legalUpdated: '2026-11-26',
   launched: false,
   aiCrawlers: 'allow',
+  demo: true,
 };
