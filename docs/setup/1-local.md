@@ -68,18 +68,20 @@ What `scripts/verify-dist.mjs` refuses to pass:
 | A page is built that the sitemap page does not list | Every page enters the registry (`src/lib/pages.ts`) that `sitemap.xml` and `llms.txt` read. |
 | `robots.txt` blocks every crawler | A blocked page can't show its `noindex`. |
 | A launched site still says `example.com` or "Site name", carries starter text, or ships the starter's icons, share image or share image alt text | Stops a launch with placeholders. |
-| A page other than the home page loads JavaScript, apart from the theme script (`src/scripts/theme.js`, matched exactly), or total JS passes 90 KB gzipped | The budget was set from the first measurement, 83.4 KB. |
+| A page not in `PAGES_WITH_JS` loads JavaScript, apart from the theme script (`src/scripts/theme.js`, matched exactly), or total JS passes 90 KB gzipped. The list holds the home page while `demo` is on, and any page a site adds for an island of its own | The budget was set from the first measurement, 83.4 KB. |
 | Total CSS passes 15 KB gzipped, or any one page passes 50 KB | The home page holds every record twice, as HTML and as the island's props, so it grows fastest with the data. |
 | More than 20,000 files, or one over 25 MiB | Cloudflare's limits for static assets on the free plan. A build past either passes here and fails at the deploy. |
 | An internal link, asset or `#fragment` points at nothing; a page link ends in a slash or `.html` | The host serves `terms.html` at `/terms` and answers `/terms/` and `/terms.html` with a temporary redirect. Only a folder's `index.html`, such as the home page, is served with a trailing slash. |
 | `localhost` or `TODO` in built HTML; `set:html` in `src/` outside `src/components/JsonLd.astro` and `src/components/ThemeScript.astro` | Residue, and data rendered as raw HTML. |
 | The island's props, written into the home page, leave out a record that has a page, name one that has none, or carry a field that `RecordSummary` in `src/lib/records.ts` does not list | Props are public in the page source. Only what the list needs goes there, and it must match the pages. |
+| `demo` in `src/site.ts` is on and the home page has no record browser, is off and a page still has it, or cannot be read | One switch, every consumer (`src/site.ts`). |
+| A record in `src/data/records.yml` has no id, shares its id with another, or has no page; or a record page is built with no record behind it | Astro's loader skips a record with no id and only warns on a repeated one, so the build would pass with records missing. |
 
 `npm run tamper` tests each check the other way. It needs no build first and leaves `dist/`
-alone: it builds two copies of the site in a temporary folder, one as it stands and one
-launched with test values, then breaks a copy of one of them for each case and runs
-`verify-dist` there. A case passes when exactly the checks it should trip print `FAIL`.
-Expect two controls, one coverage line and a `PASS` line for each case, ending with
+alone: it builds three copies of the site in a temporary folder: one as it stands with `demo`
+on, one launched with test values, and one with `demo` off. Then it breaks a copy of one of
+them for each case and runs `verify-dist` there. A case passes when exactly the checks it
+should trip print `FAIL`. Expect three controls, one coverage line and a `PASS` line for each case, ending with
 `tamper-test: <n> breaks, every one caught`.
 
 - A check added to `verify-dist` without a case fails the run, and so does a check that stops
@@ -121,7 +123,8 @@ in the page and serves `/_headers` as a plain file.
 
 ## 5. Check the island in a browser
 
-Open the preview address with the browser console open.
+Open the preview address with the browser console open. The filter checks below apply while
+`demo` is on in `src/site.ts`.
 
 - The category buttons and the search box filter the list. "Reset filters" clears them.
 - The console shows no Content Security Policy message.
@@ -171,7 +174,7 @@ Run these by hand before launch and after any change to the layout. None is a de
 
 | File | Change |
 |---|---|
-| `src/site.ts` | `name`, `shortName`, `description`, `lang`, `themeColor` (light and dark, each equal to the `bg` token), the share image's `alt`, `contact`, `aiCrawlers`. Leave `url` and `launched` for step 4. |
+| `src/site.ts` | `name`, `shortName`, `description`, `lang`, `themeColor` (light and dark, each equal to the `bg` token), the share image's `alt`, `contact`, `aiCrawlers`, and `demo`: `false` to drop the starter's record browser. Leave `url` and `launched` for step 4. |
 | `panda.config.ts` | The colors, under `semanticTokens`: each is a light and a dark value. The build fails if a pair loses contrast. |
 | `public/` | The site's own icons and share image, under the same names: `favicon.ico` (holding a 32x32 image), `favicon.svg`, `apple-touch-icon.png` (180x180), `icon-192.png`, `icon-512.png` and `social.png` (1200x630). Any favicon generator makes the set. The build checks each file's type and size. |
 | `src/lib/pages.ts` | The fixed pages' titles and descriptions. |

@@ -55,11 +55,12 @@ const STARTER_ALT = 'Describe the share image here.';
 // The demo switch in src/site.ts: 'true', 'false', or undefined if it cannot be read (check 17).
 const DEMO = readFileSync('src/site.ts', 'utf8').match(/^\s*demo: (true|false),$/m)?.[1];
 
-// Pages allowed to load JavaScript: the home page, while the demo's island is on. Every other
-// page must ship none, except the theme script: the light, dark or system choice, inlined
-// into every page's <head>. It is allowed only as <script> plus the exact text of this file
-// plus </script>; any other script still fails.
-const PAGES_WITH_JS = DEMO === 'false' ? [] : ['index.html'];
+// Pages allowed to load JavaScript: the home page while the demo's island is on, and any page
+// a site adds here for an island of its own. Every other page must ship none, except the
+// theme script: the light, dark or system choice, inlined into every page's <head>. It is
+// allowed only as <script> plus the exact text of this file plus </script>; any other script
+// still fails.
+const PAGES_WITH_JS = [...(DEMO === 'false' ? [] : ['index.html'])];
 const THEME_SCRIPT = 'src/scripts/theme.js';
 const themeScript = existsSync(THEME_SCRIPT) ? readFileSync(THEME_SCRIPT, 'utf8') : null;
 
@@ -487,9 +488,10 @@ check(
       }),
 );
 
-// 17. The demo switch moves every consumer together. On: the home page carries the island,
-//     with the records in its props. Off: no page carries an island (check 11 then allows
-//     JavaScript on no page).
+// 17. The demo switch moves every consumer together. On: the home page carries the record
+//     browser, an island with the records in its props. Off: no page carries it. A site's
+//     own islands are not this check's business: check 11 decides which pages may load
+//     JavaScript.
 check(
   `the demo switch is applied everywhere (demo is ${DEMO === undefined ? 'UNREADABLE' : DEMO === 'true' ? 'ON' : 'OFF'})`,
   DEMO === undefined
@@ -498,7 +500,7 @@ check(
       ? islandRecords.some(({ name }) => name === 'index.html')
         ? []
         : ['demo is on, but index.html has no island holding the records']
-      : pages.filter(({ html }) => /<astro-island[\s>]/i.test(html)).map(({ name }) => `demo is off, but ${name} has an island`),
+      : islandRecords.map(({ name }) => `demo is off, but ${name} still has the record browser`),
 );
 
 // 18. Every record in the YAML has an id, no id repeats, and each id has a page. Astro's file

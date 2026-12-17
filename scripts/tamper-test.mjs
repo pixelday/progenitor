@@ -7,8 +7,8 @@
 // It needs no build first and leaves dist/ alone. It copies the project into a temporary
 // folder and builds it three times: as a site that is not launched, as a launched site with
 // test values, because some checks run only on a launched site, and as a site with the demo
-// switch off. Each case copies one of the three builds, breaks it and runs verify-dist there. Every check in verify-dist must have a
-// case: a check added without one fails this script.
+// switch off. Each case copies one of the three builds, breaks it and runs verify-dist there.
+// Every check in verify-dist must have a case: a check added without one fails this script.
 import { execFile } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import {
@@ -303,7 +303,12 @@ cases.push(
 
   // 17. The demo switch.
   { name: 'demo is on, but the home page has no island', base: 'site', fails: ['demo'], tamper: (d) => edit(d, 'index.html', /<astro-island[\s\S]*<\/astro-island>/, '') },
-  { name: 'demo is off, but a page has an island', base: 'noDemo', fails: ['demo', 'jsPages'], tamper: (d) => inMain(d, T, '<astro-island uid="tamper"></astro-island>') },
+  {
+    name: 'demo is off, but the record browser is still on the home page',
+    base: 'noDemo',
+    fails: ['demo', 'jsPages', 'islandProps'],
+    tamper: (d) => inMain(d, 'index.html', `<astro-island uid="tamper" props="{${Q}records${Q}:[1,[]]}"></astro-island>`),
+  },
   { name: 'the demo switch cannot be read', base: 'site', fails: ['demo'], tamper: (d) => writeFileSync(join(d, 'src/site.ts'), readFileSync(join(d, 'src/site.ts'), 'utf8').replace(/^(\s*)demo: true,$/m, '$1demo: maybe,')) },
 
   // 18. Every record in the YAML has its own id and a page.

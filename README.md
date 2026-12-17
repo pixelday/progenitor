@@ -171,8 +171,9 @@ build where they disagree.
   (`docs/setup/4-launch.md`, part 5).
 - `demo` decides whether the home page carries the starter's record browser, a React island
   that filters the records. It is on in the starter, so the island stays tested. Off, the home
-  page lists the records as plain links and no page loads JavaScript beyond the theme script.
-  `npm run audit` runs its island checks only while it is on.
+  page lists the records as plain links and loads no JavaScript beyond the theme script, and
+  `npm run audit` skips its island checks. A site's own island needs its page added to
+  `PAGES_WITH_JS` in `scripts/verify-dist.mjs`, with the demo on or off.
 
 **Adding a page:** create the file in `src/pages/` and add its entry to `src/lib/pages.ts`.
 The registry feeds the sitemap page, `sitemap.xml`, `llms.txt` and the footer. The build
