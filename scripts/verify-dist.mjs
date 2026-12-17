@@ -52,10 +52,15 @@ const STARTER_ASSETS = {
 // The starter's share image alt text. A launched site must have written its own.
 const STARTER_ALT = 'Describe the share image here.';
 
-// Pages allowed to load JavaScript. Every other page must ship none, except the theme script:
-// the light, dark or system choice, inlined into every page's <head>. It is allowed only as
-// <script> plus the exact text of this file plus </script>; any other script still fails.
-const PAGES_WITH_JS = ['index.html'];
+// The demo switch in src/site.ts: 'true', 'false', or undefined if it cannot be read (check 17).
+const DEMO = readFileSync('src/site.ts', 'utf8').match(/^\s*demo: (true|false),$/m)?.[1];
+
+// Pages allowed to load JavaScript: the home page while the demo's island is on, and any page
+// a site adds here for an island of its own. Every other page must ship none, except the
+// theme script: the light, dark or system choice, inlined into every page's <head>. It is
+// allowed only as <script> plus the exact text of this file plus </script>; any other script
+// still fails.
+const PAGES_WITH_JS = [...(DEMO === 'false' ? [] : ['index.html'])];
 const THEME_SCRIPT = 'src/scripts/theme.js';
 const themeScript = existsSync(THEME_SCRIPT) ? readFileSync(THEME_SCRIPT, 'utf8') : null;
 
@@ -351,7 +356,7 @@ const withoutAllowedScripts = (html) => {
 };
 const loadsJs = (html) => /<script[\s>]|<astro-island[\s>]/i.test(withoutAllowedScripts(html));
 check(
-  `only ${PAGES_WITH_JS.join(', ')} loads JavaScript, beyond ${THEME_SCRIPT}`,
+  `${PAGES_WITH_JS.length ? `only ${PAGES_WITH_JS.join(', ')}` : 'no page'} loads JavaScript, beyond ${THEME_SCRIPT}`,
   pages.filter(({ name, html }) => !PAGES_WITH_JS.includes(name) && loadsJs(html)).map(({ name }) => name),
 );
 const jsKB =
@@ -481,6 +486,42 @@ check(
           ...ids.filter((id) => !recordPages.includes(id)).map((id) => `${name}: "${id}" is in the props, but /records/${id} is not built`),
         ];
       }),
+);
+
+// 17. The demo switch moves every consumer together. On: the home page carries the record
+//     browser, an island with the records in its props. Off: no page carries it. A site's
+//     own islands are not this check's business: check 11 decides which pages may load
+//     JavaScript.
+check(
+  `the demo switch is applied everywhere (demo is ${DEMO === undefined ? 'UNREADABLE' : DEMO === 'true' ? 'ON' : 'OFF'})`,
+  DEMO === undefined
+    ? ['cannot read "demo: true," or "demo: false," from src/site.ts']
+    : DEMO === 'true'
+      ? islandRecords.some(({ name }) => name === 'index.html')
+        ? []
+        : ['demo is on, but index.html has no island holding the records']
+      : islandRecords.map(({ name }) => `demo is off, but ${name} still has the record browser`),
+);
+
+// 18. Every record in the YAML has an id, no id repeats, and each id has a page. Astro's file
+//     loader logs a record with no id and skips it, and only warns on a repeated id, so
+//     neither stops the build on its own, and check 16 compares two outputs of that same
+//     loader. So the YAML is read here directly: one record per line that starts with "- ".
+const RECORDS_SOURCE = 'src/data/records.yml';
+const recordItems = existsSync(RECORDS_SOURCE) ? readFileSync(RECORDS_SOURCE, 'utf8').split(/^- /m).slice(1) : null;
+const yamlIds = (recordItems ?? []).map((item) =>
+  `  ${item}`.match(/^  id:[ \t]*(.*?)[ \t]*$/m)?.[1].replace(/^(['"])(.*)\1$/, '$2'),
+);
+check(
+  `${RECORDS_SOURCE}: ${yamlIds.length} records, each with its own id and a page`,
+  recordItems === null
+    ? [`cannot read ${RECORDS_SOURCE}`]
+    : [
+        ...yamlIds.flatMap((id, i) => (id ? [] : [`record ${i + 1} has no id, so the build left it out`])),
+        ...yamlIds.filter((id, i) => id && yamlIds.indexOf(id) !== i).map((id) => `"${id}" is the id of more than one record`),
+        ...[...new Set(yamlIds.filter(Boolean))].filter((id) => !recordPages.includes(id)).map((id) => `"${id}" has no page at /records/${id}`),
+        ...recordPages.filter((id) => !yamlIds.includes(id)).map((id) => `/records/${id} is built, but no record has that id`),
+      ],
 );
 
 console.log(failed ? '\nverify-dist: FAILED' : `\nverify-dist: ${pages.length} pages checked, all passed`);

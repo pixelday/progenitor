@@ -1,6 +1,7 @@
 // Browser audit of a served build: accessibility on every page in every color mode, then the
-// island's behavior, the Theme select and the other user preferences. It needs a browser, so
-// it is not part of `npm run build`. Run it before merging to main:
+// island's behavior (while the demo switch in src/site.ts is on), the Theme select and the
+// other user preferences. It needs a browser, so it is not part of `npm run build`. Run it
+// before merging to main:
 //
 //   npm run build && npm run preview        (one terminal)
 //   npm run audit                           (another; or: npm run audit -- https://<preview-host>)
@@ -17,6 +18,10 @@ const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/
 // WCAG 2.2 A and AA are the target. The AAA and best-practice rules that axe can test run too.
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag2aaa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 const THEME_KEY = 'site:theme';
+// The demo switch in src/site.ts. The island's checks run only while it is on, so this reads
+// the local source: audit a build made from the same files.
+const DEMO_SETTING = readFileSync('src/site.ts', 'utf8').match(/^\s*demo: (true|false),$/m)?.[1];
+const DEMO = DEMO_SETTING === 'true';
 
 let failed = false;
 function check(name, problems) {
@@ -28,6 +33,10 @@ function check(name, problems) {
   console.log(`FAIL  ${name}`);
   for (const problem of problems) console.log(`      ${problem}`);
 }
+
+check(`the demo switch can be read from src/site.ts (demo is ${DEMO ? 'on' : 'off'})`, DEMO_SETTING ? [] : ['no "demo: true," or "demo: false," line']);
+/** A group of checks that does not apply to this build. */
+const skip = (name) => console.log(`SKIP  ${name}`);
 
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 
@@ -112,7 +121,7 @@ for (const { label, ...mode } of MODES) {
 }
 
 // 2. The island: it hydrates under the Content Security Policy, filters, persists and resets.
-{
+if (DEMO) {
   const context = await browser.newContext();
   const page = await context.newPage();
   const messages = [];
@@ -142,7 +151,7 @@ for (const { label, ...mode } of MODES) {
   check('reset clears the filter and the stored value', (await cards.count()) === total && (await stored()) === null ? [] : [`stored: ${await stored()}`]);
   check('no console message, so no Content Security Policy violation', messages);
   await context.close();
-}
+} else skip('the island checks: the demo switch is off');
 
 // 3. The Theme select: System by default, a choice that overrides the system, holds across
 //    pages and can be taken back.
@@ -196,7 +205,7 @@ for (const { label, ...mode } of MODES) {
 // 4. A pressed toggle looks pressed in every color mode. Forced colors replace the page's
 //    colors, so a state shown only by a fill can vanish there. Compares the same toggle before
 //    and after pressing: a visible state changes most of it.
-{
+if (DEMO) {
   const problems = [];
   for (const { label, ...mode } of MODES.filter(({ width, theme }) => !width && !theme)) {
     const context = await contextFor(mode);
@@ -213,7 +222,7 @@ for (const { label, ...mode } of MODES) {
     await context.close();
   }
   check('a pressed toggle looks pressed: normal, more contrast and forced colors, light and dark', problems);
-}
+} else skip('the pressed-toggle check: the demo switch is off');
 
 // 5. Reduced motion: nothing animates or transitions, on any page or in the island's states.
 {
@@ -222,7 +231,7 @@ for (const { label, ...mode } of MODES) {
   const problems = [];
   for (const path of paths) {
     await page.goto(base + path, { waitUntil: 'networkidle' });
-    if (path === '/') {
+    if (path === '/' && DEMO) {
       await page.getByRole('search').getByRole('button', { pressed: false }).first().click();
       await page.locator('input[type="search"]').focus();
     }
@@ -274,10 +283,12 @@ for (const { label, ...mode } of MODES) {
   const errors = [];
   page.on('pageerror', (error) => errors.push(String(error)));
   await page.goto(`${base}/`, { waitUntil: 'networkidle' });
-  const total = await page.locator('main ul > li').count();
-  await page.getByRole('search').getByRole('button', { pressed: false }).first().click();
-  const filtered = await page.locator('main ul > li').count();
-  check('with storage blocked the filter still works', filtered < total && errors.length === 0 ? [] : [`${filtered} of ${total} shown`, ...errors]);
+  if (DEMO) {
+    const total = await page.locator('main ul > li').count();
+    await page.getByRole('search').getByRole('button', { pressed: false }).first().click();
+    const filtered = await page.locator('main ul > li').count();
+    check('with storage blocked the filter still works', filtered < total && errors.length === 0 ? [] : [`${filtered} of ${total} shown`, ...errors]);
+  }
   await page.selectOption('#theme', 'dark');
   const theme = await page.evaluate(() => document.documentElement.dataset.theme);
   check('with storage blocked a Theme choice still applies to the page', theme === 'dark' && errors.length === 0 ? [] : [`data-theme is ${theme}`, ...errors]);

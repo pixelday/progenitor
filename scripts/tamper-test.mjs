@@ -5,10 +5,10 @@
 //   npm run tamper
 //
 // It needs no build first and leaves dist/ alone. It copies the project into a temporary
-// folder and builds it twice: as a site that is not launched, and as a launched site with
-// test values, because some checks run only on a launched site. Each case copies one of the
-// two builds, breaks it and runs verify-dist there. Every check in verify-dist must have a
-// case: a check added without one fails this script.
+// folder and builds it three times: as a site that is not launched, as a launched site with
+// test values, because some checks run only on a launched site, and as a site with the demo
+// switch off. Each case copies one of the three builds, breaks it and runs verify-dist there.
+// Every check in verify-dist must have a case: a check added without one fails this script.
 import { execFile } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import {
@@ -46,7 +46,7 @@ const CHECKS = {
   sitemapPage: /^the sitemap page lists every page/,
   placeholders: /^a launched site has no starter placeholders/,
   robots: /^robots\.txt never blocks everything/,
-  jsPages: /^only .+ loads JavaScript/,
+  jsPages: /^(only .+|no page) loads JavaScript/,
   jsBudget: /^JS is .+ gzipped/,
   cssBudget: /^CSS is .+ gzipped/,
   pageBudget: /^the largest page/,
@@ -55,6 +55,8 @@ const CHECKS = {
   setHtml: /^src\/ uses set:html only/,
   hostLimits: /^\d+ files \(limit/,
   islandProps: /^the island's props hold every record/,
+  demo: /^the demo switch is applied everywhere/,
+  recordIds: /^src\/data\/records\.yml: \d+ records/,
 };
 // The one check that stops verify-dist before the others run.
 const EARLY_EXIT = ['noDist'];
@@ -88,7 +90,8 @@ const fromRepo = (d, file) => copyFileSync(join(ROOT, 'public', file), dist(d, f
 const scriptOf = (d) => read(d, 'index.html').match(/component-url="([^"]+)"/)[1];
 
 // ---------------------------------------------------------------------------------------
-// The cases. `base` is the build a case starts from: 'site' (not launched) or 'launched'.
+// The cases. `base` is the build a case starts from: 'site' (not launched), 'launched', or
+// 'noDemo' (not launched, with the demo switch off).
 // `fails` is every check that must print FAIL, and no other may.
 
 const T = 'terms.html';
@@ -297,7 +300,30 @@ cases.push(
     tamper: (d) => edit(d, 'index.html', new RegExp(`${Q}id${Q}:\\[0,${Q}[^&]+${Q}\\]`), `${Q}id${Q}:[0,${Q}renamed${Q}]`),
   },
   { name: 'RecordSummary cannot be read', base: 'site', fails: ['islandProps'], tamper: (d) => writeFileSync(join(d, 'src/lib/records.ts'), 'export {};\n') },
+
+  // 17. The demo switch.
+  { name: 'demo is on, but the home page has no island', base: 'site', fails: ['demo'], tamper: (d) => edit(d, 'index.html', /<astro-island[\s\S]*<\/astro-island>/, '') },
+  {
+    name: 'demo is off, but the record browser is still on the home page',
+    base: 'noDemo',
+    fails: ['demo', 'jsPages', 'islandProps'],
+    tamper: (d) => inMain(d, 'index.html', `<astro-island uid="tamper" props="{${Q}records${Q}:[1,[]]}"></astro-island>`),
+  },
+  { name: 'the demo switch cannot be read', base: 'site', fails: ['demo'], tamper: (d) => writeFileSync(join(d, 'src/site.ts'), readFileSync(join(d, 'src/site.ts'), 'utf8').replace(/^(\s*)demo: true,$/m, '$1demo: maybe,')) },
+
+  // 18. Every record in the YAML has its own id and a page.
+  { name: 'a record has no id', base: 'site', fails: ['recordIds'], tamper: (d) => editRecords(d, /^- id: [^\n]+\n  /m, '- ') },
+  { name: 'two records share an id', base: 'site', fails: ['recordIds'], tamper: (d) => editRecords(d, /(^- id: ([^\n]+)\n[\s\S]*?^- id: )[^\n]+/m, '$1$2') },
 );
+
+/** Replaces `from` in the copy's src/data/records.yml and fails the case if it was not there. */
+function editRecords(d, from, to) {
+  const path = join(d, 'src/data/records.yml');
+  const before = readFileSync(path, 'utf8');
+  const after = before.replace(from, to);
+  if (after === before) throw new Error(`the tamper did not apply: ${from} is not in src/data/records.yml`);
+  writeFileSync(path, after);
+}
 
 // ---------------------------------------------------------------------------------------
 // The two builds every case starts from.
@@ -325,7 +351,15 @@ function setSite(dir, pattern, value) {
   writeFileSync(path, before.replace(pattern, value));
 }
 
-const notLaunched = (dir) => setSite(dir, /^(\s*)launched: (true|false),$/m, '$1launched: false,');
+const demo = (dir, on) => setSite(dir, /^(\s*)demo: (true|false),$/m, `$1demo: ${on},`);
+const notLaunched = (dir) => {
+  setSite(dir, /^(\s*)launched: (true|false),$/m, '$1launched: false,');
+  demo(dir, true);
+};
+const noDemo = (dir) => {
+  notLaunched(dir);
+  demo(dir, false);
+};
 
 // A launched site with its own name, address, alt text, legal text and icons, so that it
 // passes every check and each case breaks exactly one thing.
@@ -333,6 +367,7 @@ function launched(dir) {
   setSite(dir, /^(\s*)name: '[^']*',$/m, "$1name: 'Tamper Test',");
   setSite(dir, /^(\s*)url: '[^']*',$/m, "$1url: 'https://tamper.test',");
   setSite(dir, /^(\s*)launched: (true|false),$/m, '$1launched: true,');
+  demo(dir, true);
   setSite(dir, /(shareImage: \{ path: '[^']*', alt: ')[^']*'/, "$1A plain test card.'");
   for (const page of ['accessibility', 'privacy-policy', 'terms']) {
     const path = join(dir, `src/pages/${page}.astro`);
@@ -375,19 +410,21 @@ function report(name, problems) {
 
 const work = mkdtempSync(join(tmpdir(), 'tamper-'));
 try {
-  const bases = { site: join(work, 'site'), launched: join(work, 'launched') };
-  await Promise.all([buildCopy(bases.site, notLaunched), buildCopy(bases.launched, launched)]);
+  const bases = { site: join(work, 'site'), launched: join(work, 'launched'), noDemo: join(work, 'noDemo') };
+  await Promise.all([buildCopy(bases.site, notLaunched), buildCopy(bases.launched, launched), buildCopy(bases.noDemo, noDemo)]);
 
   // Each build must pass every check before breaking it can prove anything.
   const expected = Object.keys(CHECKS).filter((key) => !EARLY_EXIT.includes(key));
   for (const [base, dir] of Object.entries(bases)) {
     const { code, named } = await verify(dir);
-    report(`control: the ${base === 'site' ? 'site as it stands, not launched,' : 'launched copy'} passes all ${expected.length} checks`, [
+    const label = { site: 'site as it stands, not launched and with the demo on,', launched: 'launched copy', noDemo: 'copy with the demo off' }[base];
+    report(`control: the ${label} passes all ${expected.length} checks`, [
       ...(code === 0 ? [] : [`verify-dist exited ${code}`]),
       ...named.filter(({ key }) => !key).map(({ text }) => `a check this script does not know: "${text}". Add it to CHECKS, with a case.`),
       ...named.filter(({ status, key }) => key && status === 'FAIL').map(({ text }) => `FAIL ${text}`),
       ...expected.filter((key) => !named.some((line) => line.key === key)).map((key) => `no line matched ${CHECKS[key]}`),
       ...(base === 'launched' && !named.some(({ text }) => /LAUNCHED/.test(text)) ? ['verify-dist did not see this build as launched'] : []),
+      ...(base === 'noDemo' && !named.some(({ text }) => /demo is OFF/.test(text)) ? ['verify-dist did not see this build with the demo off'] : []),
     ]);
   }
   if (failed) throw new Error('a control failed, so the cases would prove nothing');

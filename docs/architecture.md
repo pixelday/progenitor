@@ -62,15 +62,26 @@ sentence on a page is a legal problem, and many of their visitors depend on acce
 This is the hardest case, and it was chosen on purpose: a system that holds there also serves
 an ordinary brochure site.
 
-"At scale" means many instances, not heavy traffic to one. The CDN absorbs traffic. What must
-stay flat as the number of instances grows is operator effort, and three design choices keep
-it flat:
+"At scale" means two things, and the design holds for both.
+
+**Many instances.** What must stay flat as the number of instances grows is operator effort,
+and three design choices keep it flat:
 
 - Instances differ by data, never by code, so there is one codebase to maintain (sections 4
   and 5).
 - Nothing runs in production, so there is nothing to operate per site (section 3).
 - Correctness is checked by machine, so quality does not depend on per-site attention
   (section 10).
+
+**Heavy traffic to one instance.** A site must be able to start small and grow to very heavy
+traffic without a rewrite. Static delivery covers reading: every visitor gets the same
+prebuilt files from the CDN, and nothing runs per visit. Two things strain first. One is
+size: file count and file size reach the host's limits before traffic does, and page weight
+reaches the system's own budget. The build checks all three, but not build time. The other
+is features that need a server, such as accounts or comments. **Direction.** Each such
+feature is a separate service that the client owns, like the rest of the instance, and the
+site calls it as a declared integration (section 11). It is never code in the site's request
+path (section 3).
 
 The first production site was built by hand, with unlimited care given to every page. That is
 not repeatable. Progenitor exists so that later sites are produced by constraint and
@@ -292,7 +303,7 @@ Several things follow from the rest of this document.
   public, which makes the rule stricter there: nothing goes in that is not fit to publish.
 - **Three places where this iteration differs from the sections that follow.**
   - Settings sit in fewer files than section 7 sketches. One typed settings file holds the
-    site's identity and its two switches, the colour tokens sit in the styling configuration,
+    site's identity and its three switches, the colour tokens sit in the styling configuration,
     and pages are template files listed in a registry. Moving the settings into a data file
     is an open item in the repository.
   - The one interactive control is a React island, built with Base UI and styled with
@@ -576,10 +587,6 @@ instance, and its format, are not settled.
 | Private | no cookies and no third-party requests by default | the security policy blocks what the privacy policy says does not happen; an exception changes both in the same change |
 | Compliant | required pages present, and regulated wording on every page that owes it | wording is stored once as named versions; a check reads the built pages and fails on a miss |
 
-The stem-cell spec aims higher on accessibility than this floor. It targets the AAA level as a
-shared responsibility: it guarantees the criteria a framework controls, and it makes the
-content-dependent criteria achievable for the author.
-
 **Rules for the checks.**
 
 - **Check the output, not the intent.** Some properties can only be verified against the HTML
@@ -719,6 +726,9 @@ system or analytics is a rented script cannot fully be taken away by its owner.
 - How much of the engine's abstraction ships in an instance.
 - The integration model in section 11, and whether "no paid dependency" is an invariant or a
   default.
+- Where a feature that needs a server attaches. The argued position is a separate service the
+  client owns, called as a declared integration, and never code in the site's request path
+  (section 1).
 - The vertical layer for industry-specific rules: expected, not built.
 - Template documentation for clients. An instance ships a plain-language maintenance and
   security manual for its owner, and each one is written by hand today.

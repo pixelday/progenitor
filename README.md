@@ -126,7 +126,7 @@ docs/setup/             the four steps
 docs/architecture.md    why it is built this way: the principles and the tests for a decision
 docs/stack-wiring.md    how Astro, React, Panda and Base UI are wired together
 docs/working.md         open items for developing the starter itself
-src/site.ts             the site's identity and its two switches: launched, AI crawlers
+src/site.ts             the site's identity and its three switches: launched, AI crawlers, demo
 src/lib/pages.ts        the page registry: every fixed page's path, title and description
 src/data/records.yml    the records: the source of truth for content
 src/content.config.ts   the records' schema; bad data fails the build
@@ -160,7 +160,7 @@ The build fails if any of it is missing, malformed or out of step.
 | Open Graph and Twitter card tags, JSON-LD `WebSite` | the same, on a launched site only |
 | Security headers and the Content Security Policy | `public/_headers`, `astro.config.ts` |
 
-**Two switches, in `src/site.ts`.** Each has several consumers, and `verify-dist` fails a
+**Three switches, in `src/site.ts`.** Each has several consumers, and `verify-dist` fails a
 build where they disagree.
 
 - `launched` decides whether pages are indexable. While it is false, nothing states an
@@ -169,6 +169,11 @@ build where they disagree.
 - `aiCrawlers` is `'allow'` or `'block'`. It decides what `robots.txt` tells AI crawlers and
   whether `llms.txt` exists. The Cloudflare dashboard must be set to agree
   (`docs/setup/4-launch.md`, part 5).
+- `demo` decides whether the home page carries the starter's record browser, a React island
+  that filters the records. It is on in the starter, so the island stays tested. Off, the home
+  page lists the records as plain links and loads no JavaScript beyond the theme script, and
+  `npm run audit` skips its island checks. A site's own island needs its page added to
+  `PAGES_WITH_JS` in `scripts/verify-dist.mjs`, with the demo on or off.
 
 **Adding a page:** create the file in `src/pages/` and add its entry to `src/lib/pages.ts`.
 The registry feeds the sitemap page, `sitemap.xml`, `llms.txt` and the footer. The build
