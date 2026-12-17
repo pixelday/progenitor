@@ -81,8 +81,8 @@ What `scripts/verify-dist.mjs` refuses to pass:
 alone: it builds three copies of the site in a temporary folder: one as it stands with `demo`
 on, one launched with test values, and one with `demo` off. Then it breaks a copy of one of
 them for each case and runs `verify-dist` there. A case passes when exactly the checks it
-should trip print `FAIL`. Expect three controls, one coverage line and a `PASS` line for each case, ending with
-`tamper-test: <n> breaks, every one caught`.
+should trip print `FAIL`. Expect three controls, one coverage line and a `PASS` line for
+each case, ending with `tamper-test: <n> breaks, every one caught`.
 
 - A check added to `verify-dist` without a case fails the run, and so does a check that stops
   catching its case. A change to `verify-dist` therefore comes with its case.
