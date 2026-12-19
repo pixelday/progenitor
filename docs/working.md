@@ -80,25 +80,6 @@ The owner does these. A session can verify each one.
     exists.
 - **The manifest's `display` value.** It is `browser`. `standalone` would let a browser offer
   the site as an installable app.
-- **The React island.** The home page ships 83.4 KB of gzipped JavaScript for a search box and
-  three toggles, and about 67 KB of that is React. An assessment on 2026-11-25
-  recommends plain HTML and a small script for a control this simple. Measured with the
-  token layer in place, gzipped at level 9 as `verify-dist` counts:
-
-  | File | Gzipped | Raw |
-  |---|---|---|
-  | `client.*.js`: React DOM and Astro's island loader | 64.1 KB | 213 KB |
-  | `react.*.js`: React | 3.2 KB | 8 KB |
-  | `RecordBrowser.*.js`: the island, Base UI's Input and ToggleGroup, Panda's runtime | 16.1 KB | 46 KB |
-  | All CSS | 6.8 KB | 24 KB |
-  | `index.html`, with every record twice: as HTML and as the island's props | 4.3 KB | 13 KB |
-
-  The token layer changed none of these by more than 0.1 KB: CSS went from 6.75 to 6.84 KB,
-  the island from 16.12 to 16.13 KB.
-- **The React Compiler.** The starter runs `react()` without it, and nothing records why. The
-  2026-11-25 assessment says to keep it on. It is `react({ compiler: true })` in
-  `astro.config.ts` plus `oxc-transform-react` as a dev dependency. Expect no saving in size:
-  measure the JS budget before and after.
 - **Whether the accessibility page is mandatory.** Today it is: the build fails without
   `/accessibility`, a launched build refuses its starter text, and `scripts/verify-live.sh`
   expects it to answer 200. Decide whether every site must publish one. This is for later:
@@ -205,6 +186,30 @@ The owner does these. A session can verify each one.
 
 ## Build next
 
+- **Move the island from React and Base UI to Solid, with Ark UI or Park UI.** The owner
+  decided this on 2026-12-19. It settles the React island, which was under "Decide", and the
+  React Compiler question goes away with React. React with Base UI may come back later as an
+  optional variant of the starter. Still open: Ark UI or Park UI. Park UI is built on Ark UI
+  and Panda, so Ark is underneath either way. Each new dependency still needs the owner's
+  approval (rule 6 in `README.md`). Until the move lands, `README.md` and
+  `docs/architecture.md` describe what is built: React and Base UI.
+
+  The baseline to beat, measured before the move with the token layer in place, gzipped at
+  level 9 as `verify-dist` counts. The home page ships 83.4 KB of JavaScript for a search box
+  and three toggles, and about 67 KB of that is React. An assessment on 2026-11-25
+  recommended plain HTML and a small script for a control this simple, so measure Solid
+  against that too.
+
+  | File | Gzipped | Raw |
+  |---|---|---|
+  | `client.*.js`: React DOM and Astro's island loader | 64.1 KB | 213 KB |
+  | `react.*.js`: React | 3.2 KB | 8 KB |
+  | `RecordBrowser.*.js`: the island, Base UI's Input and ToggleGroup, Panda's runtime | 16.1 KB | 46 KB |
+  | All CSS | 6.8 KB | 24 KB |
+  | `index.html`, with every record twice: as HTML and as the island's props | 4.3 KB | 13 KB |
+
+  The token layer changed none of these by more than 0.1 KB: CSS went from 6.75 to 6.84 KB,
+  the island from 16.12 to 16.13 KB.
 - **A second site.** Build one from the starter by changing only data and settings. Until
   then, that claim is a design goal.
 - **The AI-crawler list.** `src/pages/robots.txt.ts` names five agents as of 2026-11-25. The
